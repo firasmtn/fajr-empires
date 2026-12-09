@@ -20,14 +20,25 @@ jobs:
         run: npm install
       - name: Prepare web files with server URL
         run: |
-          mkdir -p www
+          mkdir -p www assets
+          cp icon-only.png assets/icon-only.png
           sed "s|const DEFAULT_SERVER_URL='';|const DEFAULT_SERVER_URL='${SERVER_URL}';|" index.html > www/index.html
           grep -c "${SERVER_URL}" www/index.html
-      - name: Add Android + icon
+      - name: Add Android
         run: |
           npx cap add android
-          npx capacitor-assets generate --android
           npx cap sync android
+      - name: Set app icon
+        run: |
+          sudo apt-get install -y imagemagick
+          cd android/app/src/main/res
+          rm -f mipmap-anydpi-v26/ic_launcher.xml mipmap-anydpi-v26/ic_launcher_round.xml
+          for d in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
+            n=${d%%:*}; s=${d##*:}
+            for f in ic_launcher ic_launcher_round ic_launcher_foreground; do
+              convert $GITHUB_WORKSPACE/icon-only.png -resize ${s}x${s} mipmap-$n/$f.png
+            done
+          done
       - name: Build APK
         run: cd android && chmod +x gradlew && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
