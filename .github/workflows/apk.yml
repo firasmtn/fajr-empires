@@ -5,7 +5,7 @@ on:
     branches: [main]
 
 env:
-  SERVER_URL: "wss://CHANGE-ME.onrender.com"
+  SERVER_URL: "wss://fajr-empires.onrender.com"
 
 jobs:
   build:
